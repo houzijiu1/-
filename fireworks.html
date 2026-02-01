@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新年烟花 - 恭喜发财</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #000428, #004e92);
+            overflow: hidden;
+            font-family: 'Microsoft YaHei', sans-serif;
+            position: relative;
+            height: 100vh;
+        }
+
+        canvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            color: #ff0080;
+            font-weight: bold;
+            text-shadow: 0 0 30px #ff0080, 0 0 60px #ff0080;
+            display: none;
+            animation: pulse 1s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        .new-year {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            color: #ff0080;
+            font-weight: bold;
+            text-shadow: 0 0 30px #ff0080, 0 0 60px #ff0080;
+            display: none;
+            animation: pulse 1s ease-in-out infinite;
+            z-index: 10;
+        }
+
+        .message {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+        }
+
+        .blessing {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+            background: rgba(255, 0, 128, 0.2);
+            padding: 15px 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 0, 128, 0.3);
+            max-width: 80%;
+            line-height: 1.6;
+            text-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+            animation: fadeInOut 8s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.3; transform: translateX(-50%) translateY(10px); }
+            50% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .photo {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+            border: 3px solid #ff0080;
+            box-shadow: 0 0 20px #ff0080;
+            object-fit: cover;
+            transition: all 0.3s ease;
+        }
+
+        .photo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #ff00ff;
+        }
+
+        .music-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 190px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff0080, #ff00ff);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 16px;
+            font-family: 'Microsoft YaHei', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff0080;
+            transition: all 0.3s ease;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px #ff00ff;
+        }
+
+        .music-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .countdown.show, .new-year.show {
+            animation: fadeIn 0.5s ease-out, pulse 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <div class="countdown" id="countdown">10</div>
+    <div class="new-year" id="newYear">新年快乐!</div>
+    <div class="message">点击屏幕放烟花 | 按空格键开始倒计时</div>
+    <div class="blessing">新年钟声响起，愿你心怀滚烫理想，脚下有路，眼中有光。愿新的一年如烟花般绚烂，每一步都坚定而闪亮。</div>
+
+    <!-- 照片：请将src属性替换为您自己的照片路径 -->
+    <img class="photo" src="photo-standard.jpg" alt="新年照片" title="点击查看大图">
+
+    <!-- 音乐控制按钮 -->
+    <button class="music-btn" id="musicBtn">🎵 播放音乐</button>
+
+    <!-- 刘德华《恭喜发财》音频：请将src属性替换为您自己的音乐文件路径 -->
+    <audio id="bgMusic" loop>
+        <source src="gongxifacai-standard.mp3" type="audio/mpeg">
+        您的浏览器不支持音频播放。
+    </audio>
+
+    <script>
+        // 获取元素
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const countdownEl = document.getElementById('countdown');
+        const newYearEl = document.getElementById('newYear');
+        const musicBtn = document.getElementById('musicBtn');
+        const bgMusic = document.getElementById('bgMusic');
+        const photo = document.querySelector('.photo');
+
+        // 设置画布大小
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // 音乐控制状态
+        let isPlaying = false;
+
+        // 烟花类
+        class Firework {
+            constructor(x, y, targetX, targetY, color) {
+                this.x = x;
+                this.y = y;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.distanceToTarget = Math.sqrt(Math.pow(targetX - x, 2) + Math.pow(targetY - y, 2));
+                this.distanceTraveled = 0;
+                this.trail = [];
+                this.trailLength = 10;
+                this.angle = Math.atan2(targetY - y, targetX - x);
+                this.speed = 2;
+                this.acceleration = 1.05;
+                this.brightness = Math.random() * 50 + 50;
+                this.targetRadius = 1;
+                this.color = color;
+            }
+
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > this.trailLength) {
+                    this.trail.shift();
+                }
+
+                this.speed *= this.acceleration;
+                const vx = Math.cos(this.angle) * this.speed;
+                const vy = Math.sin(this.angle) * this.speed;
+                
+                this.distanceTraveled = Math.sqrt(Math.pow(vx, 2) + Math.pow(vy, 2));
+                
+                if (this.distanceTraveled >= this.distanceToTarget) {
+                    createParticles(this.targetX, this.targetY, this.color);
+                    return false;
+                } else {
+                    this.x += vx;
+                    this.y += vy;
+                    return true;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.trail[0]?.x || this.x, this.trail[0]?.y || this.y);
+                
+                for (let i = 0; i < this.trail.length; i++) {
+                    ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                }
+                
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = `hsl(${this.color}, 100%, ${this.brightness}%)`;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.targetRadius, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${this.color}, 100%, ${this.brightness}%)`;
+                ctx.fill();
+            }
+        }
+
+        // 粒子类
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 10;
+                this.vy = (Math.random() - 0.5) * 10;
+                this.gravity = 0.1;
+                this.opacity = 1;
+                this.fade = Math.random() * 0.02 + 0.01;
+                this.color = color;
+                this.size = Math.random() * 3 + 1;
+            }
+
+            update() {
+                this.vx *= 0.99;
+                this.vy *= 0.99;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.opacity -= this.fade;
+                return this.opacity > 0;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${this.color}, 100%, 50%)`;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // 存储烟花和粒子
+        let fireworks = [];
+        let particles = [];
+
+        // 创建粒子爆炸
+        function createParticles(x, y, color) {
+            const particleCount = 50;
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        // 创建烟花
+        function createFirework(targetX, targetY) {
+            const startX = Math.random() * canvas.width;
+            const startY = canvas.height;
+            const color = Math.random() * 360;
+            fireworks.push(new Firework(startX, startY, targetX, targetY, color));
+        }
+
+        // 动画循环
+        function animate() {
+            ctx.fillStyle = 'rgba(0, 4, 40, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 更新和绘制烟花
+            fireworks = fireworks.filter(firework => {
+                const active = firework.update();
+                firework.draw();
+                return active;
+            });
+
+            // 更新和绘制粒子
+            particles = particles.filter(particle => {
+                const active = particle.update();
+                particle.draw();
+                return active;
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        // 倒计时功能
+        let countdownActive = false;
+        let countdownValue = 10;
+
+        function startCountdown() {
+            if (countdownActive) return;
+            
+            countdownActive = true;
+            countdownValue = 10;
+            countdownEl.textContent = countdownValue;
+            countdownEl.style.display = 'block';
+            countdownEl.classList.add('show');
+            newYearEl.style.display = 'none';
+
+            // 倒计时开始时自动播放音乐
+            if (!isPlaying) {
+                bgMusic.play().catch(e => console.log('需要用户交互才能播放音频'));
+                musicBtn.textContent = '🎵 暂停音乐';
+                isPlaying = true;
+            }
+
+            const interval = setInterval(() => {
+                countdownValue--;
+                countdownEl.textContent = countdownValue;
+
+                // 每秒放一个烟花
+                createFirework(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height * 0.5
+                );
+
+                if (countdownValue <= 0) {
+                    clearInterval(interval);
+                    countdownEl.style.display = 'none';
+                    newYearEl.style.display = 'block';
+                    newYearEl.classList.add('show');
+                    
+                    // 新年快乐时放大量烟花
+                    for (let i = 0; i < 20; i++) {
+                        setTimeout(() => {
+                            createFirework(
+                                Math.random() * canvas.width,
+                                Math.random() * canvas.height * 0.5
+                            );
+                        }, i * 100);
+                    }
+                    
+                    countdownActive = false;
+                }
+            }, 1000);
+        }
+
+        // 音乐控制
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicBtn.textContent = '🎵 播放音乐';
+                isPlaying = false;
+            } else {
+                bgMusic.play().catch(e => {
+                    alert('请确保音乐文件存在，当前路径：gongxifacai-simple.mp3');
+                });
+                musicBtn.textContent = '🎵 暂停音乐';
+                isPlaying = true;
+            }
+        });
+
+        // 照片点击事件
+        photo.addEventListener('click', () => {
+            photo.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                photo.style.transform = 'scale(1.05)';
+            }, 300);
+        });
+
+        // 事件监听
+        canvas.addEventListener('click', (e) => {
+            createFirework(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                startCountdown();
+            }
+        });
+
+        // 窗口大小调整
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // 启动动画
+        animate();
+
+        // 自动放一些烟花作为背景效果
+        setInterval(() => {
+            if (Math.random() > 0.7 && !countdownActive) {
+                createFirework(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height * 0.5
+                );
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

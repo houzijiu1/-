@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新年烟花</title>
+    <script>
+        setTimeout(function() {
+            window.location.href = "fireworks.html";
+        }, 1000);
+    </script>
+    <style>
+        body {
+            background: linear-gradient(to bottom, #000428, #004e92);
+            color: #fff;
+            text-align: center;
+            font-family: 'Microsoft YaHei', sans-serif;
+            margin: 0;
+            padding: 50px;
+            height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #ff0080, 0 0 40px #ff0080;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+        a {
+            color: #ff0080;
+            text-decoration: none;
+            font-size: 20px;
+            background: rgba(255, 0, 128, 0.2);
+            padding: 15px 30px;
+            border-radius: 25px;
+            border: 1px solid #ff0080;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        a:hover {
+            background: rgba(255, 0, 128, 0.4);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px #ff0080;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        .loading {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 0, 128, 0.3);
+            border-top: 3px solid #ff0080;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎆 新年烟花网页 🎆</h1>
+    <div class="loading"></div>
+    <p>正在跳转到烟花页面...</p>
+    <a href="fireworks.html">立即进入</a>
+</body>
+</html>
